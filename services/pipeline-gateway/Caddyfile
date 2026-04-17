@@ -1,0 +1,22 @@
+# Single public origin for youtube-media, thumbnail-overlay, and video-render.
+# Point YOUTUBE_MEDIA_PUBLIC_URL / n8n media_api_base at this listener (e.g. http://127.0.0.1:8788),
+# then expose only this port via your tunnel.
+:8788
+
+@render path /v1/render*
+handle @render {
+	reverse_proxy video-render:8791
+}
+
+@overlay path /overlay*
+handle @overlay {
+	reverse_proxy thumbnail-overlay:8787
+}
+
+handle /v1/* {
+	reverse_proxy youtube-media:8790
+}
+
+handle {
+	respond "pipeline gateway: use /v1/* or /overlay" 404
+}
